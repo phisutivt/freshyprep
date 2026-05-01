@@ -121,7 +121,8 @@
 
 <div class="container">
     <h2>🏥 ระบบคำนวณจ่ายยาและนัดรับยา</h2>
-    <p style="text-align: center; color: #7f8c8d;">อ้างอิงวันที่ปัจจุบัน: 28 เมษายน 2569</p>
+    
+    <p id="currentDateDisplay" style="text-align: center; color: #7f8c8d;"></p>
 
     <div class="form-group">
         <label>ปริมาตรบรรจุต่อขวด (ml):</label>
@@ -157,7 +158,25 @@
         "2026-12-10", "2026-12-31"
     ];
 
-    const CURRENT_DATE = new Date(2026, 3, 28); 
+    // 1. สร้างตัวแปรดึงวันที่ปัจจุบันอัตโนมัติ และเซ็ตเวลาให้เป็นเที่ยงคืน
+    const CURRENT_DATE = new Date(); 
+    CURRENT_DATE.setHours(0, 0, 0, 0);
+
+    // 2. ฟังก์ชันแปลง Format วันที่
+    function formatDateThai(dateObj) {
+        let d = String(dateObj.getDate()).padStart(2, '0');
+        let m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        let y = String(dateObj.getFullYear() + 543).slice(-2);
+        return `${d}/${m}/${y}`;
+    }
+
+    // 3. สั่งแสดงผลวันที่ปัจจุบันขึ้นหน้าเว็บทันทีที่เปิด
+    const thaiMonths = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+    let displayD = CURRENT_DATE.getDate();
+    let displayM = thaiMonths[CURRENT_DATE.getMonth()];
+    let displayY = CURRENT_DATE.getFullYear() + 543;
+    document.getElementById('currentDateDisplay').innerHTML = `อ้างอิงวันที่ปัจจุบัน: ${displayD} ${displayM} ${displayY} (${formatDateThai(CURRENT_DATE)})`;
+
 
     function parseThaiDate(dateStr) {
         let parts = dateStr.split('/');
@@ -170,13 +189,6 @@
         let yearCE = yearBE - 543;
         
         return new Date(yearCE, month, day);
-    }
-
-    function formatDateThai(dateObj) {
-        let d = String(dateObj.getDate()).padStart(2, '0');
-        let m = String(dateObj.getMonth() + 1).padStart(2, '0');
-        let y = String(dateObj.getFullYear() + 543).slice(-2);
-        return `${d}/${m}/${y}`;
     }
 
     function isHoliday(dateObj) {
@@ -235,7 +247,8 @@
         }
 
         if (apptDate <= CURRENT_DATE) {
-            resultArea.innerHTML = `<p class="error">วันที่นัดพบแพทย์ต้องอยู่หลังวันที่ปัจจุบัน (28/04/69)</p>`;
+            // ปรับข้อความแจ้งเตือนให้ใช้เวลาปัจจุบัน
+            resultArea.innerHTML = `<p class="error">วันที่นัดพบแพทย์ต้องอยู่หลังวันที่ปัจจุบัน (${formatDateThai(CURRENT_DATE)})</p>`;
             return;
         }
 
